@@ -1,0 +1,96 @@
+:root {
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --border: #e2e8f0;
+  --row-hover: #f8fafc;
+  --input-bg: #ffffff;
+  --accent: #0d9488;
+  --accent-contrast: #ffffff;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+
+  --badge-bg: #e0f2fe;
+  --critical-bg: #fef2f2;
+  --critical-border: #fecaca;
+  --critical-text: #b91c1c;
+
+  --prio-low-bg: #f1f5f9;
+  --prio-low-text: #475569;
+  --prio-med-bg: #fef9c3;
+  --prio-med-text: #854d0e;
+  --prio-high-bg: #ffedd5;
+  --prio-high-text: #c2410c;
+  --prio-crit-bg: #fee2e2;
+  --prio-crit-text: #b91c1c;
+
+  --st-new-bg: #dbeafe;
+  --st-new-text: #1d4ed8;
+  --st-prog-bg: #fef3c7;
+  --st-prog-text: #b45309;
+  --st-res-bg: #dcfce7;
+  --st-res-text: #15803d;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: var(--text);
+  background-color: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #334155;
+    --border: #334155;
+    --row-hover: #273449;
+    --input-bg: #0f172a;
+    --accent: #2dd4bf;
+    --accent-contrast: #0f172a;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+
+    --badge-bg: #1e3a5f;
+    --critical-bg: #450a0a;
+    --critical-border: #7f1d1d;
+    --critical-text: #fecaca;
+
+    --prio-low-bg: #334155;
+    --prio-low-text: #e2e8f0;
+    --prio-med-bg: #422006;
+    --prio-med-text: #fde68a;
+    --prio-high-bg: #431407;
+    --prio-high-text: #fdba74;
+    --prio-crit-bg: #450a0a;
+    --prio-crit-text: #fecaca;
+
+    --st-new-bg: #1e3a8a;
+    --st-new-text: #bfdbfe;
+    --st-prog-bg: #422006;
+    --st-prog-text: #fde68a;
+    --st-res-bg: #14532d;
+    --st-res-text: #bbf7d0;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
