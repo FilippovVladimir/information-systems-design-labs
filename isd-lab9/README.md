@@ -2,6 +2,7 @@
 
 **Проект:** DemandForecast AI  
 **Кейс:** Оптимизация управления товарными запасами и логистикой путём точного прогнозирования спроса на товары в каждой точке продаж сети супермаркетов.
+**Студенты:** Филиппов Владимир Леонидович, Шукалов Андрей Денисович
 
 ## Состав команды и роли
 
@@ -133,88 +134,49 @@ ML-подход подходит для задачи, потому что спр
 - автоматическое переобучение по расписанию;
 - A/B-платформу для долгосрочных экспериментов.
 
+## 1.8. Изученные UML-диаграммы
+
+| Вид UML-диаграммы | Назначение |
+|---|---|
+| Диаграмма классов | Описывает структуру системы через классы, их атрибуты, методы и связи между ними. |
+| Диаграмма компонентов | Показывает программные компоненты системы и зависимости между ними. |
+| Диаграмма последовательности | Отражает порядок взаимодействия участников и компонентов системы во времени. |
+| Диаграмма деятельности | Описывает последовательность действий в бизнес-процессе или алгоритме. |
+| Диаграмма вариантов использования | Показывает пользователей системы и функции, с которыми они взаимодействуют. |
+| Диаграмма состояний | Описывает возможные состояния объекта и переходы между ними. |
+| Диаграмма развертывания | Показывает размещение программных компонентов на физических или виртуальных узлах инфраструктуры. |
+
+## 1.9. Обоснование выбора диаграмм
+
+Для описания проектируемой системы были выбраны диаграммы, которые показывают решение с разных сторон: бизнес-процессы, структуру данных, архитектуру, состав программных компонентов и порядок взаимодействия модулей.
+
+Диаграммы бизнес-процессов используются в разделе 2 для сравнения процесса заказа товаров до и после внедрения ML-системы. Они показывают, какие действия выполняются вручную сейчас и какие этапы автоматизируются после внедрения решения.
+
+Диаграмма структуры данных используется в разделе 4, так как для ML-системы важно определить основные сущности: магазины, товары, продажи, остатки, промо-акции, прогнозы и рекомендации по заказам.
+
+Архитектурная диаграмма используется в разделе 5 для отображения распределённого характера данных. Она показывает источники данных, хранилища, ML-пайплайн и пользовательские интерфейсы.
+
+Диаграмма компонентов используется в разделе 6, потому что она является структурной UML-диаграммой и показывает основные программные модули системы и связи между ними.
+
+Диаграмма последовательности используется в разделе 7, потому что она является поведенческой UML-диаграммой и показывает ежедневный сценарий загрузки данных, расчёта прогноза и формирования рекомендации заказа.
+
 # 2. Модели бизнес-процессов
 
 ## 2.1. Процесс до внедрения системы
 
 До внедрения ML-системы менеджер вручную анализирует продажи и остатки, затем формирует заказ. Решение зависит от опыта конкретного человека, поэтому ошибки могут возникать из-за субъективности, усталости или невозможности учесть все факторы.
 
-```plantuml
-@startuml
-title BPMN-like model: процесс заказа товаров до внедрения системы
+![Диаграмма деятельности процесса заказа товаров до внедрения системы](diagrams/business_before.png)
 
-|Менеджер магазина|
-start
-:Просматривает остатки товаров;
-:Просматривает прошлые продажи;
-:Оценивает спрос вручную;
-:Формирует заказ поставщику;
-
-|Поставщик / склад|
-:Получает заказ;
-:Комплектует поставку;
-:Доставляет товар в магазин;
-
-|Магазин|
-:Принимает товар;
-if (Заказ оказался точным?) then (да)
-  :Товар продаётся без значимых потерь;
-else (нет)
-  if (Товара слишком много?) then (да)
-    :Возникают списания и излишки;
-  else (нет)
-    :Возникает дефицит и упущенная выручка;
-  endif
-endif
-stop
-@enduml
-```
-
-**Ссылка на визуализацию:** `diagrams/business_before.png`  
-**Исходник диаграммы:** [`diagrams/business_before.puml`](diagrams/business_before.puml)
+**Рисунок 1 — Диаграмма деятельности процесса заказа товаров до внедрения системы**
 
 ## 2.2. Процесс после внедрения системы
 
 После внедрения системы данные автоматически загружаются в хранилище, ML-модель рассчитывает прогноз спроса, а менеджер получает рекомендацию по заказу. Менеджер сохраняет контроль над решением, но его работа становится более быстрой и обоснованной.
 
-```plantuml
-@startuml
-title BPMN-like model: процесс заказа товаров после внедрения ML-системы
+![Диаграмма деятельности процесса заказа товаров после внедрения системы](diagrams/business_after.png)
 
-|Информационные системы сети|
-start
-:Передают продажи, остатки и справочники;
-:Данные поступают в хранилище;
-
-|ML-система|
-:Очищает и объединяет данные;
-:Формирует признаки;
-:Рассчитывает прогноз спроса;
-:Формирует рекомендацию заказа;
-
-|Менеджер магазина|
-:Просматривает прогноз и рекомендацию;
-if (Рекомендация подходит?) then (да)
-  :Подтверждает заказ;
-else (нет)
-  :Корректирует заказ;
-  :Оставляет обратную связь;
-endif
-
-|Поставщик / склад|
-:Получает заказ;
-:Комплектует поставку;
-:Доставляет товар в магазин;
-
-|ML-система|
-:Сравнивает прогноз с фактическими продажами;
-:Сохраняет качество прогноза для анализа;
-stop
-@enduml
-```
-
-**Ссылка на визуализацию:** `diagrams/business_after.png`  
-**Исходник диаграммы:** [`diagrams/business_after.puml`](diagrams/business_after.puml)
+**Рисунок 2 — Диаграмма деятельности процесса заказа товаров после внедрения системы**
 
 ## 2.3. Что меняет система в бизнес-процессе
 
@@ -278,89 +240,9 @@ demand = f(store_id, product_id, date, sales_history, stock_history, promotions,
 
 Для системы подходит реляционная модель для основных справочников и фактов продаж. При этом для больших исторических данных может использоваться распределённое аналитическое хранилище. Ниже показана логическая ER-диаграмма основных сущностей.
 
-```plantuml
-@startuml
-title Data Structure ER Diagram
+![Диаграмма структуры данных](diagrams/data_structure_er.png)
 
-entity "Store" as Store {
-  * store_id : int <<PK>>
-  --
-  name : varchar
-  region : varchar
-  format : varchar
-}
-
-entity "Product" as Product {
-  * product_id : int <<PK>>
-  --
-  name : varchar
-  category : varchar
-  shelf_life_days : int
-}
-
-entity "SalesFact" as Sales {
-  * sale_id : bigint <<PK>>
-  --
-  store_id : int <<FK>>
-  product_id : int <<FK>>
-  sale_date : date
-  quantity : int
-  revenue : decimal
-}
-
-entity "StockFact" as Stock {
-  * stock_id : bigint <<PK>>
-  --
-  store_id : int <<FK>>
-  product_id : int <<FK>>
-  stock_date : date
-  quantity_on_hand : int
-}
-
-entity "Promotion" as Promo {
-  * promo_id : int <<PK>>
-  --
-  product_id : int <<FK>>
-  store_id : int <<FK>>
-  start_date : date
-  end_date : date
-  discount_percent : decimal
-}
-
-entity "DemandForecast" as Forecast {
-  * forecast_id : bigint <<PK>>
-  --
-  store_id : int <<FK>>
-  product_id : int <<FK>>
-  forecast_date : date
-  predicted_quantity : decimal
-  model_version : varchar
-}
-
-entity "OrderRecommendation" as Rec {
-  * recommendation_id : bigint <<PK>>
-  --
-  store_id : int <<FK>>
-  product_id : int <<FK>>
-  recommendation_date : date
-  recommended_quantity : int
-  status : varchar
-}
-
-Store ||--o{ Sales : "has"
-Product ||--o{ Sales : "sold as"
-Store ||--o{ Stock : "has"
-Product ||--o{ Stock : "stored as"
-Product ||--o{ Promo : "participates"
-Store ||--o{ Promo : "runs"
-Store ||--o{ Forecast : "gets"
-Product ||--o{ Forecast : "forecasted"
-Forecast ||--o{ Rec : "used for"
-@enduml
-```
-
-**Ссылка на визуализацию:** `diagrams/data_structure_er.png`  
-**Исходник диаграммы:** [`diagrams/data_structure_er.puml`](diagrams/data_structure_er.puml)
+**Рисунок 3 — Диаграмма структуры данных системы**
 
 ## 4.1. Описание структуры данных
 
@@ -370,61 +252,9 @@ Forecast ||--o{ Rec : "used for"
 
 Данные в системе носят распределённый характер, потому что они поступают из разных источников: кассовых систем, складских систем, справочников товаров, промо-систем и интерфейса менеджера. Также данные имеют разную природу: транзакции продаж, остатки, справочники, признаки для модели, прогнозы и рекомендации. Поэтому архитектура должна разделять оперативные системы, хранилище данных, ML-пайплайн и пользовательские интерфейсы.
 
-```plantuml
-@startuml
-title Distributed Data Architecture
+![Архитектура системы с учётом распределённых данных](diagrams/distributed_architecture.png)
 
-actor "Store Manager" as Manager
-actor "Data Analyst" as Analyst
-
-rectangle "Source Systems" {
-  [POS Systems] as POS
-  [Warehouse System] as WH
-  [Product Catalog] as Catalog
-  [Promotion System] as PromoSys
-}
-
-rectangle "Data Platform" {
-  [ETL / ELT Pipeline] as ETL
-  database "Data Lake\n(raw data)" as Lake
-  database "Data Warehouse\n(clean data)" as DWH
-  [Feature Store] as FS
-}
-
-rectangle "ML Platform" {
-  [Training Pipeline] as Train
-  [Model Registry] as Registry
-  [Batch Forecast Service] as Batch
-}
-
-rectangle "Application Layer" {
-  [Recommendation Service] as RecService
-  [Manager Dashboard] as Dashboard
-  [Analytics Dashboard] as AnalyticsDash
-}
-
-POS --> ETL : sales
-WH --> ETL : stock and deliveries
-Catalog --> ETL : product data
-PromoSys --> ETL : promotions
-
-ETL --> Lake : raw events
-ETL --> DWH : cleaned tables
-DWH --> FS : features
-FS --> Train : training data
-Train --> Registry : model versions
-Registry --> Batch : selected model
-Batch --> DWH : demand forecasts
-DWH --> RecService : forecasts and stock
-RecService --> Dashboard : order recommendations
-Dashboard --> Manager : recommendations
-DWH --> AnalyticsDash : metrics
-AnalyticsDash --> Analyst : quality reports
-@enduml
-```
-
-**Ссылка на визуализацию:** `diagrams/distributed_architecture.png`  
-**Исходник диаграммы:** [`diagrams/distributed_architecture.puml`](diagrams/distributed_architecture.puml)
+**Рисунок 4 — Архитектура системы с учётом распределённых данных**
 
 ## 5.1. Почему данные распределены
 
@@ -432,62 +262,11 @@ AnalyticsDash --> Analyst : quality reports
 
 # 6. Структурная UML-диаграмма компонентов
 
-```plantuml
-@startuml
-title UML Component Diagram
+Для описания программной структуры системы используется диаграмма компонентов. Она показывает основные модули DemandForecast AI, их назначение и связи между ними. Такая диаграмма относится к структурным UML-диаграммам, так как описывает состав системы и зависимости между её частями.
 
-package "DemandForecast AI" {
+![Структурная UML-диаграмма компонентов](diagrams/component_diagram.png)
 
-  package "Data Ingestion" {
-    [Sales Loader]
-    [Stock Loader]
-    [Promotion Loader]
-  }
-
-  package "Data Processing" {
-    [Data Quality Service]
-    [Feature Engineering Service]
-  }
-
-  package "ML Services" {
-    [Training Pipeline]
-    [Forecast Service]
-    [Model Registry]
-  }
-
-  package "Business Services" {
-    [Recommendation Service]
-    [Feedback Service]
-  }
-
-  package "User Interfaces" {
-    [Manager Dashboard]
-    [Analytics Dashboard]
-  }
-
-  database "Data Lake" as Lake
-  database "Data Warehouse" as DWH
-  database "Feature Store" as FS
-}
-
-[Sales Loader] --> [Data Quality Service]
-[Stock Loader] --> [Data Quality Service]
-[Promotion Loader] --> [Data Quality Service]
-[Data Quality Service] --> DWH
-DWH --> [Feature Engineering Service]
-[Feature Engineering Service] --> FS
-FS --> [Training Pipeline]
-[Training Pipeline] --> [Model Registry]
-[Model Registry] --> [Forecast Service]
-[Forecast Service] --> [Recommendation Service]
-[Recommendation Service] --> [Manager Dashboard]
-[Feedback Service] --> DWH
-[Analytics Dashboard] --> DWH
-@enduml
-```
-
-**Ссылка на визуализацию:** `diagrams/component_diagram.png`  
-**Исходник диаграммы:** [`diagrams/component_diagram.puml`](diagrams/component_diagram.puml)
+**Рисунок 5 — Структурная UML-диаграмма компонентов**
 
 ## 6.1. Описание компонентной диаграммы
 
@@ -495,39 +274,11 @@ FS --> [Training Pipeline]
 
 # 7. Поведенческая UML-диаграмма
 
-В качестве поведенческой модели используется диаграмма последовательности. Она показывает сценарий ежедневного расчёта прогноза и формирования рекомендации заказа.
+В качестве поведенческой UML-модели используется диаграмма последовательности. Она показывает порядок взаимодействия участников и компонентов системы во времени при ежедневном расчёте прогноза и формировании рекомендации заказа.
 
-```plantuml
-@startuml
-title Sequence Diagram: daily demand forecast
+![Поведенческая UML-диаграмма](diagrams/sequence_diagram.png)
 
-actor "Scheduler" as Scheduler
-participant "ETL Pipeline" as ETL
-participant "Data Warehouse" as DWH
-participant "Feature Store" as FS
-participant "Forecast Service" as Forecast
-participant "Recommendation Service" as Rec
-participant "Manager Dashboard" as Dashboard
-actor "Store Manager" as Manager
-
-Scheduler -> ETL : start daily data load
-ETL -> DWH : save cleaned sales and stock
-DWH -> FS : update features
-Scheduler -> Forecast : start forecast calculation
-Forecast -> FS : get features
-Forecast -> Forecast : calculate demand forecast
-Forecast -> DWH : save forecasts
-Scheduler -> Rec : build order recommendations
-Rec -> DWH : get forecasts and stock
-Rec -> Dashboard : publish recommendations
-Manager -> Dashboard : view recommendations
-Dashboard -> Rec : approve or adjust order
-Rec -> DWH : save feedback and final decision
-@enduml
-```
-
-**Ссылка на визуализацию:** `diagrams/sequence_diagram.png`  
-**Исходник диаграммы:** [`diagrams/sequence_diagram.puml`](diagrams/sequence_diagram.puml)
+**Рисунок 6 — Поведенческая UML-диаграмма последовательности**
 
 ## 7.1. Описание поведенческой диаграммы
 
@@ -624,3 +375,9 @@ Production-система состоит из слоя данных, ML-плат
 В ходе проектирования была разработана концепция ML-системы для прогнозирования спроса в сети супермаркетов. Мы рассмотрели задачу не только как ML-модель, но и как полноценную информационную систему с данными, архитектурой, бизнес-процессами и интерфейсами. Это позволило увидеть, что качество ML-продукта зависит не только от алгоритма, но и от качества данных, интеграций, инфраструктуры и доверия пользователей.
 
 Основной вывод команды состоит в том, что для данного кейса разумно начинать с MVP и пилота на ограниченном наборе магазинов и товаров. Полная автоматизация заказов на первом этапе рискованна, поэтому система должна сначала работать как помощник менеджера. После подтверждения качества прогноза и бизнес-эффекта решение можно масштабировать на всю сеть.
+
+## 11.1. Вывод по практической работе
+
+В ходе практической работы были изучены основные виды UML-диаграмм и их назначение. Для проектируемой ML-системы прогнозирования спроса были выбраны диаграммы, которые позволяют описать систему с разных сторон: бизнес-процессы, структуру данных, распределённую архитектуру, состав программных компонентов и последовательность взаимодействия модулей.
+
+Разработанные диаграммы показывают, как меняется процесс заказа товаров после внедрения ML-системы, какие данные используются для построения прогноза, из каких компонентов состоит решение и каким образом выполняется ежедневный расчёт рекомендаций по закупкам.
