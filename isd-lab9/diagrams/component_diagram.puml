@@ -1,0 +1,51 @@
+@startuml
+title UML Component Diagram
+
+package "DemandForecast AI" {
+
+  package "Data Ingestion" {
+    [Sales Loader]
+    [Stock Loader]
+    [Promotion Loader]
+  }
+
+  package "Data Processing" {
+    [Data Quality Service]
+    [Feature Engineering Service]
+  }
+
+  package "ML Services" {
+    [Training Pipeline]
+    [Forecast Service]
+    [Model Registry]
+  }
+
+  package "Business Services" {
+    [Recommendation Service]
+    [Feedback Service]
+  }
+
+  package "User Interfaces" {
+    [Manager Dashboard]
+    [Analytics Dashboard]
+  }
+
+  database "Data Lake" as Lake
+  database "Data Warehouse" as DWH
+  database "Feature Store" as FS
+}
+
+[Sales Loader] --> [Data Quality Service]
+[Stock Loader] --> [Data Quality Service]
+[Promotion Loader] --> [Data Quality Service]
+[Data Quality Service] --> DWH
+DWH --> [Feature Engineering Service]
+[Feature Engineering Service] --> FS
+FS --> [Training Pipeline]
+[Training Pipeline] --> [Model Registry]
+[Model Registry] --> [Forecast Service]
+[Forecast Service] --> [Recommendation Service]
+[Recommendation Service] --> [Manager Dashboard]
+[Feedback Service] --> DWH
+[Analytics Dashboard] --> DWH
+@enduml

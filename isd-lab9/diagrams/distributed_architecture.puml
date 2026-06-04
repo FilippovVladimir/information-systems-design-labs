@@ -1,0 +1,50 @@
+@startuml
+title Distributed Data Architecture
+
+actor "Store Manager" as Manager
+actor "Data Analyst" as Analyst
+
+rectangle "Source Systems" {
+  [POS Systems] as POS
+  [Warehouse System] as WH
+  [Product Catalog] as Catalog
+  [Promotion System] as PromoSys
+}
+
+rectangle "Data Platform" {
+  [ETL / ELT Pipeline] as ETL
+  database "Data Lake\n(raw data)" as Lake
+  database "Data Warehouse\n(clean data)" as DWH
+  [Feature Store] as FS
+}
+
+rectangle "ML Platform" {
+  [Training Pipeline] as Train
+  [Model Registry] as Registry
+  [Batch Forecast Service] as Batch
+}
+
+rectangle "Application Layer" {
+  [Recommendation Service] as RecService
+  [Manager Dashboard] as Dashboard
+  [Analytics Dashboard] as AnalyticsDash
+}
+
+POS --> ETL : sales
+WH --> ETL : stock and deliveries
+Catalog --> ETL : product data
+PromoSys --> ETL : promotions
+
+ETL --> Lake : raw events
+ETL --> DWH : cleaned tables
+DWH --> FS : features
+FS --> Train : training data
+Train --> Registry : model versions
+Registry --> Batch : selected model
+Batch --> DWH : demand forecasts
+DWH --> RecService : forecasts and stock
+RecService --> Dashboard : order recommendations
+Dashboard --> Manager : recommendations
+DWH --> AnalyticsDash : metrics
+AnalyticsDash --> Analyst : quality reports
+@enduml

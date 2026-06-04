@@ -1,0 +1,78 @@
+@startuml
+title Data Structure ER Diagram
+
+entity "Store" as Store {
+  * store_id : int <<PK>>
+  --
+  name : varchar
+  region : varchar
+  format : varchar
+}
+
+entity "Product" as Product {
+  * product_id : int <<PK>>
+  --
+  name : varchar
+  category : varchar
+  shelf_life_days : int
+}
+
+entity "SalesFact" as Sales {
+  * sale_id : bigint <<PK>>
+  --
+  store_id : int <<FK>>
+  product_id : int <<FK>>
+  sale_date : date
+  quantity : int
+  revenue : decimal
+}
+
+entity "StockFact" as Stock {
+  * stock_id : bigint <<PK>>
+  --
+  store_id : int <<FK>>
+  product_id : int <<FK>>
+  stock_date : date
+  quantity_on_hand : int
+}
+
+entity "Promotion" as Promo {
+  * promo_id : int <<PK>>
+  --
+  product_id : int <<FK>>
+  store_id : int <<FK>>
+  start_date : date
+  end_date : date
+  discount_percent : decimal
+}
+
+entity "DemandForecast" as Forecast {
+  * forecast_id : bigint <<PK>>
+  --
+  store_id : int <<FK>>
+  product_id : int <<FK>>
+  forecast_date : date
+  predicted_quantity : decimal
+  model_version : varchar
+}
+
+entity "OrderRecommendation" as Rec {
+  * recommendation_id : bigint <<PK>>
+  --
+  store_id : int <<FK>>
+  product_id : int <<FK>>
+  recommendation_date : date
+  recommended_quantity : int
+  status : varchar
+}
+
+Store ||--o{ Sales : "has"
+Product ||--o{ Sales : "sold as"
+Store ||--o{ Stock : "has"
+Product ||--o{ Stock : "stored as"
+Product ||--o{ Promo : "participates"
+Store ||--o{ Promo : "runs"
+Store ||--o{ Forecast : "gets"
+Product ||--o{ Forecast : "forecasted"
+Forecast ||--o{ Rec : "used for"
+@enduml

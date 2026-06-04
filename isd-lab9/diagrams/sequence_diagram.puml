@@ -1,0 +1,26 @@
+@startuml
+title Sequence Diagram: daily demand forecast
+
+actor "Scheduler" as Scheduler
+participant "ETL Pipeline" as ETL
+participant "Data Warehouse" as DWH
+participant "Feature Store" as FS
+participant "Forecast Service" as Forecast
+participant "Recommendation Service" as Rec
+participant "Manager Dashboard" as Dashboard
+actor "Store Manager" as Manager
+
+Scheduler -> ETL : start daily data load
+ETL -> DWH : save cleaned sales and stock
+DWH -> FS : update features
+Scheduler -> Forecast : start forecast calculation
+Forecast -> FS : get features
+Forecast -> Forecast : calculate demand forecast
+Forecast -> DWH : save forecasts
+Scheduler -> Rec : build order recommendations
+Rec -> DWH : get forecasts and stock
+Rec -> Dashboard : publish recommendations
+Manager -> Dashboard : view recommendations
+Dashboard -> Rec : approve or adjust order
+Rec -> DWH : save feedback and final decision
+@enduml
